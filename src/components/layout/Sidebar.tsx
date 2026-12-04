@@ -1,0 +1,98 @@
+
+import {
+    LayoutDashboard,
+    ArrowLeftRight,
+    Wallet,
+    Settings,
+    WalletCards,
+} from 'lucide-react'
+
+const navigationItems = [
+    {
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+    },
+    {
+        label: 'Transactions',
+        icon: ArrowLeftRight,
+    },
+    {
+        label: 'Budgets',
+        icon: Wallet,
+    },
+    {
+        label: 'Settings',
+        icon: Settings,
+    },
+]
+
+function Sidebar() {
+    return (
+        <aside className="flex min-h-screen w-56 shrink-0 flex-col border-r border-border bg-white px-4 py-6">
+            {/* Brand */}
+            <div className="mb-10 flex items-center gap-2 px-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
+                    <WalletCards size={19} />
+                </div>
+
+                <span className="text-lg font-bold tracking-tight text-ink">
+                    pennywise
+                </span>
+            </div>
+
+            {/* Navigation */}
+            <div>
+                <p className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    Workspace
+                </p>
+
+                <nav className="space-y-1">
+                    {navigationItems.map((item, index) => {
+                        const Icon = item.icon
+                        const isActive = index === 0
+
+                        return (
+                        <button
+                            key={item.label}
+                            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                            isActive
+                                ? 'bg-brand-light text-brand'
+                                : 'text-muted hover:bg-background hover:text-ink'
+                            }`}
+                        >
+                            <Icon size={18} />
+                            {item.label}
+                        </button>
+                        )
+                    })}
+                </nav>
+            </div>
+
+            {/* Bottom information */}
+            <div className="mt-auto">
+                <div className="rounded-xl bg-background p-3">
+                    <WalletCards size={18} className="mb-2 text-brand" />
+
+                    <p className="text-xs font-semibold text-ink">
+                        Your money. Your pace.
+                    </p>
+
+                    <p className="mt-1 text-xs leading-5 text-muted">
+                        Track it yourself. No bank connections needed.
+                    </p>
+                </div>
+
+                <div className="mt-6 px-2">
+                    <p className="text-xs font-semibold text-ink">
+                        Personal workspace
+                    </p>
+                    <p className="mt-2 text-xs text-muted">
+                        MMK · Myanmar Kyat
+                    </p>
+                </div>
+            </div>
+        </aside>
+    )
+}
+
+export default Sidebar

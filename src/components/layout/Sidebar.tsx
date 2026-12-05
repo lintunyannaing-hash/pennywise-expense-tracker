@@ -7,28 +7,35 @@ import {
     WalletCards,
 } from 'lucide-react'
 
+import { NavLink } from 'react-router'
+
 const navigationItems = [
     {
         label: 'Dashboard',
+        path: '/',
         icon: LayoutDashboard,
     },
     {
         label: 'Transactions',
+        path: '/transactions',
         icon: ArrowLeftRight,
     },
     {
         label: 'Budgets',
+        path: '/budgets',
         icon: Wallet,
     },
     {
         label: 'Settings',
+        path: '/settings',
         icon: Settings,
     },
 ]
 
 function Sidebar() {
     return (
-        <aside className="flex min-h-screen w-56 shrink-0 flex-col border-r border-border bg-white px-4 py-6">
+        <aside className="sticky top-0 flex h-screen w-56 shrink-0 self-start flex-col overflow-y-auto
+        border-r border-border bg-white px-4 py-6">
             {/* Brand */}
             <div className="mb-10 flex items-center gap-2 px-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
@@ -47,22 +54,25 @@ function Sidebar() {
                 </p>
 
                 <nav className="space-y-1">
-                    {navigationItems.map((item, index) => {
-                        const Icon = item.icon
-                        const isActive = index === 0
+                    {navigationItems.map((item) => {
+                        const Icon = item.icon;
 
                         return (
-                        <button
+                        <NavLink
                             key={item.label}
-                            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                            isActive
-                                ? 'bg-brand-light text-brand'
-                                : 'text-muted hover:bg-background hover:text-ink'
-                            }`}
+                            to={item.path}
+                            end={item.path === '/'}
+                            className={({ isActive }) =>
+                                `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                    isActive
+                                    ? 'bg-brand-light text-brand'
+                                    : 'text-muted hover:bg-background hover:text-ink'
+                                }`
+                            }
                         >
                             <Icon size={18} />
                             {item.label}
-                        </button>
+                        </NavLink>
                         )
                     })}
                 </nav>

@@ -14,10 +14,10 @@ import {
     Receipt,
     GraduationCap,
     Wallet,
-    X,
     Pen,
     Trash,
 } from 'lucide-react'
+import AddTransactionModal from "../transactions/AddTransactionModal";
 
 // Sample transaction data for the UI
 const transactionData = [
@@ -465,79 +465,15 @@ const Transactions = () => {
                 <p>All amounts in Myanmar Kyat (MMK)</p>
             </footer>
 
-            {/* Add Transaction modal - initial UI */}
+            {/* Add Transaction modal */}
             {showAddTransaction && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-                        <div className="mb-5 flex items-start justify-between">
-                            <div>
-                                <h2 className="text-lg font-semibold text-ink">
-                                    Add transaction
-                                </h2>
-                                <p className="mt-1 text-xs text-muted">
-                                    Record a new income or expense.
-                                </p>
-                            </div>
-
-                            <button
-                                onClick={() => setShowAddTransaction(false)}
-                                aria-label="close"
-                                className="rounded-lg p-1.5 text-muted hover:bg-background"
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-
-                        <form
-                            onSubmit={(event) => {
-                                event.preventDefault()
-                                setShowAddTransaction(false)
-                            }}
-                            className="space-y-4"
-                        >
-                            <div>
-                                <label className="mb-1.5 block text-xs font-medium text-ink">
-                                    Transaction title
-                                </label>
-                                <input 
-                                    placeholder="e.g. Weekly groceries"
-                                    className="w-full rounded-lg border border-border px-3 py-2.5 text-sm outline-none focus:border-brand"
-                                    required
-                                />
-                            </div>
-
-                            <div>
-                                <label className="mb-1.5 block text-xs font-medium text-ink">
-                                    Amount (MMK)
-                                </label>
-                                <input
-                                    required
-                                    type="number"
-                                    min="1"
-                                    placeholder="85000"
-                                    className="w-full rounded-lg border border-border px-3 py-2.5 text-sm outline-none focus:border-brand"
-                                />
-                            </div>
-
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowAddTransaction(false)}
-                                    className="rounded-lg border border-border px-4 py-2.5 text-xs font-medium text-muted hover:bg-background"
-                                >
-                                    Cancel
-                                </button>
-
-                                <button
-                                    type="submit"
-                                    className="rounded-lg bg-brand px-4 py-2.5 text-xs font-medium text-white hover:bg-brand-dark"
-                                >
-                                    Save transaction
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <AddTransactionModal
+                    showAddTransaction={showAddTransaction}
+                    setShowAddTransaction={setShowAddTransaction}
+                    onSave={(transaction) => {
+                        console.log("Saved:", transaction);
+                    }}
+                />
             )}
         </div>
     )

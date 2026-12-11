@@ -7,13 +7,12 @@ import {
     MoreHorizontal,
     Pencil,
     Plus,
-    X,
     AlertTriangle,
     Info,
 } from 'lucide-react';
+
 import { useState } from 'react';
-
-
+import AddBudgetModal from '../transactions/AddBudgetModal';
 
 const budgetCategories = [
     {
@@ -63,8 +62,9 @@ const budgetCategories = [
 const bigExpense = budgetCategories.filter(item => item.spent > item.limit);
 
 const Budgets = () => {
-    const [showBudget, setShowBudget] = useState(false);
-
+    // Budget Form type
+    const [showAddBudget, setShowAddBudget] = useState(false);
+    
     const formatAmount = (amount: number) => {
         return amount.toLocaleString('en-US');
     };
@@ -86,8 +86,6 @@ const Budgets = () => {
         : 0
     ;
 
-
-
     return(
         <div className="mx-auto max-w-[1400px] p-5 sm:p-8">
 
@@ -103,7 +101,7 @@ const Budgets = () => {
                 </div>
 
                 <button 
-                    onClick={() => setShowBudget(true)}
+                    onClick={() => setShowAddBudget(true)}
                     className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark"
                 >
                     <Plus size={17} />
@@ -377,78 +375,14 @@ const Budgets = () => {
             </footer>
 
             {/* Add Budget modal */}
-            {showBudget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-                        <div className="mb-5 flex items-start justify-between">
-                            <div>
-                                <h2 className="text-lg font-semibold text-ink">
-                                    Add Budget
-                                </h2>
-                                <p className="mt-1 text-xs text-muted">
-                                    Record a new budget.
-                                </p>
-                            </div>
-
-                            <button
-                                onClick={() => setShowBudget(false)}
-                                aria-label="close"
-                                className="rounded-lg p-1.5 text-muted hover:bg-background"
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-
-                        <form
-                            onSubmit={(event) => {
-                                event.preventDefault()
-                                setShowBudget(false)
-                            }}
-                            className="space-y-4"
-                        >
-                            <div>
-                                <label className="mb-1.5 block text-xs font-medium text-ink">
-                                    Budget title
-                                </label>
-                                <input 
-                                    placeholder="e.g. Weekly groceries"
-                                    className="w-full rounded-lg border border-border px-3 py-2.5 text-sm outline-none focus:border-brand"
-                                    required
-                                />
-                            </div>
-
-                            <div>
-                                <label className="mb-1.5 block text-xs font-medium text-ink">
-                                    Amount (MMK)
-                                </label>
-                                <input
-                                    type="number"
-                                    min="1"
-                                    placeholder="85000"
-                                    className="w-full rounded-lg border border-border px-3 py-2.5 text-sm outline-none focus:border-brand"
-                                    required
-                                />
-                            </div>
-
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowBudget(false)}
-                                    className="rounded-lg border border-border px-4 py-2.5 text-xs font-medium text-muted hover:bg-background"
-                                >
-                                    Cancel
-                                </button>
-
-                                <button
-                                    type="submit"
-                                    className="rounded-lg bg-brand px-4 py-2.5 text-xs font-medium text-white hover:bg-brand-dark"
-                                >
-                                    Save Budget
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+            {showAddBudget && (
+                <AddBudgetModal
+                    showAddBudget={showAddBudget}
+                    setShowAddBudget={setShowAddBudget}
+                    onSave={(budget) => {
+                        console.log('Saved:', budget);
+                    }}
+                />
             )}
         </div>
     )

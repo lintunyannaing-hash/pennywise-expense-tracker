@@ -12,7 +12,6 @@ import {
     WalletCards,
     TrendingDown,
     TrendingUp,
-    X,
 } from 'lucide-react'
 
 import {
@@ -506,6 +505,9 @@ const Dashboard = () => {
                 <AddTransactionModal 
                     showAddTransaction={showAddTransaction} 
                     setShowAddTransaction={setShowAddTransaction} 
+                    onSave={(transaction) => {
+                        console.log('Saved:', transaction);
+                    }}
                 />
             )}
 

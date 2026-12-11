@@ -100,7 +100,7 @@ const AppLayout = () => {
                             >
                                 <div>
                                     <p className="text-xs font-semibold text-ink">
-                                        Thiri Win
+                                        Yan Naing
                                     </p>
                                     <p className="text-[10px] text-muted">
                                         Personal account

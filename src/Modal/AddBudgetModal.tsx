@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 import {
     X,
-    CalendarDays,
     Info
 } from "lucide-react";
 
@@ -27,7 +26,7 @@ const AddBudgetModal = ({
     setShowAddBudget,
     onSave,
 }: AddBudgetModalProps) => {
-    const [title, setTitle] = useState('Food');
+    const [title, setTitle] = useState('');
     const [spent, setSpent] = useState('');
     const [limit, setLimit] = useState('');
     const [date, setDate] = useState('2026-12-11');
@@ -171,11 +170,6 @@ const AddBudgetModal = ({
                                 onChange={e => setDate(e.target.value)}
                                 required
                                 className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-xs text-ink outline-none focus:border-brand"
-                            />
-                            
-                            <CalendarDays
-                                size={14}
-                                className="pointer-events-none absolute right-3 top-1/2 -traslate-y-1/2 text-muted"
                             />
                         </div>
                     </div>

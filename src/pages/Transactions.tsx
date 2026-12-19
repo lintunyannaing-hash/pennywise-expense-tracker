@@ -17,7 +17,7 @@ import {
     Pen,
     Trash,
 } from 'lucide-react'
-import AddTransactionModal from "../transactions/AddTransactionModal";
+import AddTransactionModal from "../Modal/AddTransactionModal";
 
 // Sample transaction data for the UI
 const transactionData = [
@@ -121,6 +121,19 @@ const Transactions = () => {
     const [showAddTransaction, setShowAddTransaction] = useState(false);
 
     const [selectedDate, setSelectedDate] = useState("");
+    // get current date
+    const getCurrentDate = (): string => {
+        const today = new Date();
+
+        const formattedDate = today.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+        });
+
+        return `${formattedDate}`;
+    };
+
     const filteredTransactions = transactionData.filter((transaction) => {
         const matchType = 
             activeType === 'All' || transaction.type === activeType;
@@ -152,7 +165,8 @@ const Transactions = () => {
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [activeType, activeCategory, searchQuery, selectedDate])
+    }, [activeType, activeCategory, searchQuery, selectedDate]);
+
 
     return (
         <div className="mx-auto max-w-[1400px] p-5 sm:p-8">
@@ -313,7 +327,7 @@ const Transactions = () => {
                                         month: "2-digit",
                                         year: "numeric"
                                     })
-                                    : "Selected Date"
+                                    : getCurrentDate()
                                 }
 
                                 <CalendarDays size={14} />

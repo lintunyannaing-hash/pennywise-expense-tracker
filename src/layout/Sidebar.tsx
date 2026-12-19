@@ -3,7 +3,7 @@ import {
     LayoutDashboard,
     ArrowLeftRight,
     Wallet,
-    Settings,
+    User,
     WalletCards,
 } from 'lucide-react'
 
@@ -26,30 +26,30 @@ const navigationItems = [
         icon: Wallet,
     },
     {
-        label: 'Settings',
-        path: '/settings',
-        icon: Settings,
+        label: 'Profile',
+        path: '/profile',
+        icon: User,
     },
 ]
 
 function Sidebar() {
     return (
-        <aside className="sticky top-0 flex h-screen w-56 shrink-0 self-start flex-col overflow-y-auto
-        border-r border-border bg-white px-4 py-6">
+        <aside className="sticky top-0 flex h-screen shrink-0 self- w-16 lg:w-56 flex-col overflow-y-auto
+        border-r border-border bg-white px-2 lg:px-4 py-6">
             {/* Brand */}
-            <div className="mb-10 flex items-center gap-2 px-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
+            <div className="mb-10 flex items-center justify-center lg:justify-start gap-2 lg:px-2">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
                     <WalletCards size={19} />
                 </div>
 
-                <span className="text-lg font-bold tracking-tight text-ink">
+                <span className="hidden lg:block text-lg font-bold tracking-tight text-ink">
                     pennywise
                 </span>
             </div>
 
             {/* Navigation */}
             <div>
-                <p className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
+                <p className="hidden lg:block mb-3 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
                     Workspace
                 </p>
 
@@ -62,16 +62,22 @@ function Sidebar() {
                             key={item.label}
                             to={item.path}
                             end={item.path === '/'}
+                            title={item.label}
+                            aria-label={item.label}
                             className={({ isActive }) =>
-                                `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                `flex w-full items-center justify-center lg:justify-start gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                                     isActive
                                     ? 'bg-brand-light text-brand'
                                     : 'text-muted hover:bg-background hover:text-ink'
                                 }`
                             }
                         >
-                            <Icon size={18} />
-                            {item.label}
+                            <Icon size={18} className='shrink-0'/>
+                            
+                            <span className='hidden lg:block'>
+                                {item.label}
+                            </span>
+                            
                         </NavLink>
                         )
                     })}
@@ -80,7 +86,7 @@ function Sidebar() {
 
             {/* Bottom information */}
             <div className="mt-auto">
-                <div className="rounded-xl bg-background p-3">
+                <div className="hidden lg:block rounded-xl bg-background p-3">
                     <WalletCards size={18} className="mb-2 text-brand" />
 
                     <p className="text-xs font-semibold text-ink">
@@ -92,7 +98,7 @@ function Sidebar() {
                     </p>
                 </div>
 
-                <div className="mt-6 px-2">
+                <div className="hidden lg:block mt-6 px-2">
                     <p className="text-xs font-semibold text-ink">
                         Personal workspace
                     </p>

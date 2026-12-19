@@ -4,7 +4,6 @@ import {
     X,
     ArrowDown,
     ArrowUp,
-    CalendarDays,
     Info,
 } from "lucide-react";
 
@@ -90,11 +89,11 @@ const AddTransactionModal = ({
         >
             <div
                 onClick={(event) => event.stopPropagation()}
-                className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+                className="max-h-[95vh] w-full max-w-md  rounded-2xl bg-white px-6 py-4 shadow-xl"
             >
 
                 {/* Modal Heading */}
-                <div className="mb-5 flex items-start justify-between">
+                <div className="mb-4 flex items-start justify-between">
 
                     <div>
                         <h2 className="text-lg font-semibold text-ink">Add transaction</h2>
@@ -115,11 +114,11 @@ const AddTransactionModal = ({
                 </div>
 
                 {/* Transaction Form */}
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-3">
 
                     {/* Transaction Type */}
                     <div>
-                        <label className="mb-2 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Transaction type
                         </label>
 
@@ -161,7 +160,7 @@ const AddTransactionModal = ({
 
                     {/* Transition title */}
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Transition title
                         </label>
 
@@ -171,13 +170,13 @@ const AddTransactionModal = ({
                             onChange={e => setTitle(e.target.value)}
                             placeholder="e.g. Weekly groceries"
                             required
-                            className="w-full rounded-lg border border-border px-3 py-2.5 text-xs outline-none transition-colors focus:border-brand"
+                            className="w-full rounded-lg border border-border px-3 py-2 text-xs outline-none transition-colors focus:border-brand"
                         />
                     </div>
 
                     {/* Amount */}
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Amount
                         </label>
 
@@ -190,14 +189,14 @@ const AddTransactionModal = ({
                                 onChange={e => setAmount(e.target.value)}
                                 placeholder="85000"
                                 required
-                                className="w-full py-2.5 text-sm font-semibold text-ink outline-none"
+                                className="w-full py-2 text-sm font-semibold text-ink outline-none"
                             />
                             <span className="text-[10px] text-muted">
                                 MMK
                             </span>
                         </div>
 
-                        <p className="mt-1.5 text-[10px] text-muted">
+                        <p className="mt-1 text-[10px] text-muted">
                             Enter an amount in Myanmar Kyat (MMK).
                         </p>
                     </div>
@@ -206,14 +205,14 @@ const AddTransactionModal = ({
                     <div className="grid grid-cols-2 gap-3">
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-ink">
+                            <label className="mb-1 block text-xs font-medium text-ink">
                                 Category
                             </label>
 
                             <select
                                 value={category}
                                 onChange={e => setCategory(e.target.value)}
-                                className="w-full rounded-lg border border-border bg-white px-2 py-2.5 text-xs outline-none focus:border-brand"
+                                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-xs outline-none focus:border-brand"
                             >
                                 {categories.map((item) => (
                                     <option value="item" key={item}>
@@ -224,14 +223,14 @@ const AddTransactionModal = ({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-ink">
+                            <label className="mb-1 block text-xs font-medium text-ink">
                                 Payment method
                             </label>
 
                             <select
                                 value={paymentMethod}
                                 onChange={e => setPaymentMethod(e.target.value)}
-                                className="w-full rounded-lg border border-border bg-white px-2 py-2.5 text-xs outline-none focus:border-brand"
+                                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-xs outline-none focus:border-brand"
                             >
                                 {paymentOption.map((item) => (
                                     <option value={item} key={item}>
@@ -244,7 +243,7 @@ const AddTransactionModal = ({
 
                     {/* Date */}
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Date
                         </label>
 
@@ -254,19 +253,14 @@ const AddTransactionModal = ({
                                 value={date}
                                 onChange={e => setDate(e.target.value)}
                                 required
-                                className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-xs text-ink outline-none focus:border-brand"
-                            />
-                            
-                            <CalendarDays
-                                size={14}
-                                className="pointer-events-none absolute right-3 top-1/2 -traslate-y-1/2 text-muted"
+                                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-xs text-ink outline-none focus:border-brand"
                             />
                         </div>
                     </div>
 
                     {/* Note */}
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Note (optional)
                         </label>
 

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 import { useState } from 'react';
-import AddBudgetModal from '../transactions/AddBudgetModal';
+import AddBudgetModal from '../Modal/AddBudgetModal';
 
 const budgetCategories = [
     {

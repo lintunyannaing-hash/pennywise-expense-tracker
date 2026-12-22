@@ -9,65 +9,102 @@ import {
     Plus,
     AlertTriangle,
     Info,
+    type LucideIcon,
 } from 'lucide-react';
 
 import { useState } from 'react';
-import AddBudgetModal from '../transactions/AddBudgetModal';
+import BudgetModal, { type BudgetFormData } from '../Modal/BudgetModal';
 
-const budgetCategories = [
+import type {
+    Budget
+} from "../type";
+
+import { formatCurrency } from '../utils/formatCurrency';
+import ReviewBudget from '../Modal/ReviewBudget';
+
+
+
+interface BudgetProp extends Budget {
+    icon: LucideIcon;
+};
+
+const initialBudgetCategories: BudgetProp[] = [
     {
+        id: '1',
         name: 'Food',
         spent: 320000,
         limit: 400000,
-        icon: Utensils,
+        percentage: 80,
         color: 'green',
+        icon: Utensils,
     },
     {
+        id: '2',
         name: 'Transport',
         spent: 125000,
         limit: 200000,
-        icon: CarFront,
+        percentage: 62.5,
         color: 'green',
+        icon: CarFront,
     },
     {
+        id: '3',
         name: 'Shopping',
         spent: 280000,
         limit: 250000,
-        icon: ShoppingBag,
+        percentage: 112,
         color: 'red',
+        icon: ShoppingBag,
     },
     {
+        id: '4',
         name: 'Education',
         spent: 100000,
         limit: 200000,
-        icon: GraduationCap,
+        percentage: 50,
         color: 'green',
+        icon: GraduationCap,
     },
     {
+        id: '5',
         name: 'Bills',
         spent: 300000,
         limit: 350000,
-        icon: ReceiptText,
+        percentage: 85.7,
         color: 'amber',
+        icon: ReceiptText,
     },
     {
+        id: '6',
         name: 'Other',
         spent: 0,
         limit: 100000,
-        icon: MoreHorizontal,
+        percentage: 0,
         color: 'green',
+        icon: MoreHorizontal,
     },    
 ];
 
-const bigExpense = budgetCategories.filter(item => item.spent > item.limit);
-
 const Budgets = () => {
+
     // Budget Form type
     const [showAddBudget, setShowAddBudget] = useState(false);
+    // Budget Review Option
+    const [reviewBudget, setReviewBudget] = useState(false);
+    // Edit Budget Modal
+    const [editBudget, setEditBudget] = useState(false);
+
+    // Input data to budget Array
+    const [budgetCategories, setBudgetCategories] = 
+        useState<BudgetProp[]>(initialBudgetCategories)
+    ;
+
+    // Select budget for Editing
+    const [selectedBudget, setSelectedBudget] = 
+        useState<BudgetProp | null>(null);
     
-    const formatAmount = (amount: number) => {
-        return amount.toLocaleString('en-US');
-    };
+    // For Alert Section => Data
+    const bigExpense = budgetCategories.filter(item => item.spent > item.limit);
 
     const totalBudget = budgetCategories.reduce(
         (total, category) => total + category.limit,
@@ -86,6 +123,67 @@ const Budgets = () => {
         : 0
     ;
 
+    // Add Budget section
+    const handleAddBudget = (budget: BudgetFormData) => {
+        const isOverBudget = budget.spent > budget.limit;
+        const per = Math.round((budget.spent / budget.limit) * 100);
+
+        const newBudget: BudgetProp = {
+            id: crypto.randomUUID(),
+            name: budget.title,
+            spent: budget.spent,
+            limit: budget.limit,
+            date: budget.date,
+            note: budget.note,
+            percentage: budget.limit > 0
+                ? per
+                : 0,
+            
+            color: isOverBudget 
+                ? 'red'
+                : per > 80
+                    ? "red"
+                    : per >65 
+                        ? "amber"
+                        : "green"
+            ,
+            
+            icon: MoreHorizontal,
+        };
+
+        setBudgetCategories((prev) => [...prev, newBudget]);
+
+        setShowAddBudget(false);
+    };
+
+    // Update Budget
+    const handleUpdateBudget = (budget: BudgetFormData) => {
+        if(!selectedBudget) return;
+
+        const updatedBudget: BudgetProp = {
+            ...selectedBudget,
+            name: budget.title,
+            spent: budget.spent,
+            limit: budget.limit,
+            date: budget.date,
+            note: budget.note,
+            percentage: budget.limit > 0
+                ? Math.round((budget.spent / budget.limit) * 100)
+                : 0,
+        };
+
+        setBudgetCategories(prev  => 
+            prev.map(item => 
+                item.id === selectedBudget.id
+                    ? updatedBudget
+                    : item
+            )
+        );
+
+        setSelectedBudget(null);
+        setEditBudget(false);
+    };
+
     return(
         <div className="mx-auto max-w-[1400px] p-5 sm:p-8">
 
@@ -101,7 +199,9 @@ const Budgets = () => {
                 </div>
 
                 <button 
-                    onClick={() => setShowAddBudget(true)}
+                    onClick={() => {
+                        setShowAddBudget(true)
+                    }}
                     className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark"
                 >
                     <Plus size={17} />
@@ -118,7 +218,7 @@ const Budgets = () => {
                         December budget
                     </h2>
                     <p className="text-[10px] text-muted">
-                        Monthly limit . {formatAmount(totalBudget)} MMK
+                        Monthly limit . {formatCurrency(totalBudget)} MMK
                     </p>
                 </div>
 
@@ -132,7 +232,7 @@ const Budgets = () => {
                         </p>
 
                         <h3 className="mt-1 text-2xl font-bold tracking-tight text-ink">
-                            {formatAmount(totalBudget)}
+                            {formatCurrency(totalBudget)}
                             <span className="ml-1 text-[10px] font-normal text-muted">
                                 MMK
                             </span>
@@ -146,7 +246,7 @@ const Budgets = () => {
                         </p>
 
                         <h3 className="mt-1 text-2xl font-bold tracking-tight text-ink">
-                            {formatAmount(totalSpent)}
+                            {formatCurrency(totalSpent)}
                             <span className="ml-1 text-[10px] font-normal text-muted">
                                 MMK
                             </span>
@@ -163,7 +263,7 @@ const Budgets = () => {
                             remaining >= 0 ? 'text-brand' : 'text-red-600'
                             }
                         `}>
-                            {formatAmount(Math.abs(remaining))}
+                            {formatCurrency(Math.abs(remaining))}
                             <span className="ml-1 text-[10px] font-normal text-muted">
                                 MMK
                             </span>
@@ -229,7 +329,7 @@ const Budgets = () => {
                                         />
 
                                         <p className="text-xs text-red-600">
-                                            Shopping is {formatAmount(exceed)} over budget. A small adjustment can help next month.
+                                            {item.name} is {formatCurrency(exceed)} over budget. A small adjustment can help next month.
                                         </p>
                                     </div>
                                 )
@@ -239,12 +339,18 @@ const Budgets = () => {
                                     </p>
                                 )
                         }
+                        
                         <button className={`text-xs font-semibold hover:underline ${
                             exceed > 0 
                                 ? 'text-red-600'
                                 : 'text-brand'
                             }
-                        `}>
+                        `}
+                            onClick={() => {
+                                setSelectedBudget(item);
+                                setReviewBudget(true);
+                            }}
+                        >
                             Review budget →
                         </button>
                     </div>
@@ -308,7 +414,13 @@ const Budgets = () => {
                                     </h3>
                                 </div>
 
-                                <button className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-brand">
+                                <button 
+                                    onClick={() => {
+                                        setSelectedBudget(category)
+                                        setEditBudget(true)
+                                    }}
+                                    className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-brand"
+                                >
                                     <Pencil size={12} />
                                     Edit
                                 </button>
@@ -317,11 +429,11 @@ const Budgets = () => {
                             {/* Spending amount */}
                             <div className="mt-4 flex flex-wrap items-baseline gap-2">
                                 <h2 className="text-xl font-bold tracking-tight text-ink">
-                                    {formatAmount(category.spent)}
+                                    {formatCurrency(category.spent)}
                                 </h2>
 
                                 <span className="text-[10px] text-muted">
-                                    / {formatAmount(category.limit)} MMK
+                                    / {formatCurrency(category.limit)} MMK
                                 </span>
                             </div>
 
@@ -347,17 +459,28 @@ const Budgets = () => {
                                     isOverBudget ? 'text-red-600' : 'text-brand'
                                 }`}>
                                     {isOverBudget
-                                        ? `${formatAmount(Math.abs(remainingAmount))} MMK over budget`
-                                        : `${formatAmount(remainingAmount)} MMK left`
+                                        ? `${formatCurrency(Math.abs(remainingAmount))} MMK over budget`
+                                        : `${formatCurrency(remainingAmount)} MMK left`
                                     }
                                 </span>
                             </div>
 
                             {/* Status label */}
-                            <div className="mt-3">
+                            <div className="mt-3 flex flex-row items-center justify-between gap-3">
                                 <span className={`inline-flex rounded-md px-2 py-1 text-[10px] font-medium ${statusColor}`}>
                                     {statusText}
                                 </span>
+
+                                <button
+                                    type='button'
+                                    onClick={() => {
+                                        setSelectedBudget(category)
+                                        setReviewBudget(true)
+                                    }}
+                                    className='text-xs font-medium p-2 rounded-lg text-muted bg-brand-light transition-colors hover:text-brand hover:bg-brand-dark'
+                                >
+                                    Review
+                                </button>
                             </div>
                         </article>
                     )
@@ -376,14 +499,41 @@ const Budgets = () => {
 
             {/* Add Budget modal */}
             {showAddBudget && (
-                <AddBudgetModal
+                <BudgetModal
                     showAddBudget={showAddBudget}
                     setShowAddBudget={setShowAddBudget}
-                    onSave={(budget) => {
-                        console.log('Saved:', budget);
+                    onSave={handleAddBudget}
+                />
+            )}
+
+            {/* Edit Budget Modal */}
+            {editBudget && selectedBudget && (
+                <BudgetModal
+                    showAddBudget = {editBudget}
+                    setShowAddBudget={setEditBudget}
+                    initialBudget={{
+                        title: selectedBudget.name,
+                        spent: selectedBudget.spent,
+                        limit: selectedBudget.limit,
+                        date: selectedBudget.date ?? '',
+                        note: selectedBudget.note ?? '',
+                    }}
+                    onSave={handleUpdateBudget}
+                />
+            )}
+
+            {/* Review Budget modal */}
+            {reviewBudget && selectedBudget && (
+                <ReviewBudget
+                    budget={selectedBudget}
+                    onClose={() => setReviewBudget(false)}
+                    onEdit={() => {
+                        setReviewBudget(false);
+                        setEditBudget(true);
                     }}
                 />
             )}
+
         </div>
     )
 }

@@ -1,9 +1,10 @@
-import { Navigate, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 
-import AppLayout from "./components/layout/AppLayout";
-import Dashboard from "./components/pages/Dashboard";
-import Transactions from "./components/pages/Transactions";
-import Budgets from "./components/pages/Budgets"
+import AppLayout from "./layout/AppLayout";
+import Dashboard from "./pages/Dashboard";
+import Transactions from "./pages/Transactions";
+import Budgets from "./pages/Budgets"
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -12,8 +13,7 @@ function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/budgets" element={<Budgets />}/>
-        <Route path="/settings" element={<div className="p-8">Settings page comming soon.</div>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/profile" element={<Profile />}/>
       </Route>
     </Routes>
   )

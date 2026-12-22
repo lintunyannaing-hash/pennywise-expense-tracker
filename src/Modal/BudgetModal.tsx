@@ -1,14 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import {
     X,
-    CalendarDays,
     Info
 } from "lucide-react";
 
-import type { Dispatch, SetStateAction, SubmitEvent } from "react";
+import type { Dispatch, SetStateAction, FormEvent } from "react";
 
-interface BudgetFormData {
+export interface BudgetFormData {
     title: string;
     spent: number;
     limit: number;
@@ -16,22 +15,40 @@ interface BudgetFormData {
     note: string;
 };
 
-interface AddBudgetModalProps {
+interface BudgetModalProps {
     showAddBudget: boolean;
     setShowAddBudget: Dispatch<SetStateAction<boolean>>;
     onSave?: (budget: BudgetFormData) => void;
+    initialBudget?: BudgetFormData | null;
 };
 
-const AddBudgetModal = ({
+const BudgetModal = ({
     showAddBudget,
     setShowAddBudget,
     onSave,
-}: AddBudgetModalProps) => {
-    const [title, setTitle] = useState('Food');
+    initialBudget = null,
+}: BudgetModalProps) => {
+    const [title, setTitle] = useState('');
     const [spent, setSpent] = useState('');
     const [limit, setLimit] = useState('');
     const [date, setDate] = useState('2026-12-11');
     const [note, setNote] = useState('');
+
+    useEffect(() => {
+        if(initialBudget){
+            setTitle(initialBudget.title);
+            setSpent(String(initialBudget.spent));
+            setLimit(String(initialBudget.limit));
+            setDate(initialBudget.date);
+            setNote(initialBudget.note);
+        } else {
+            setTitle("");
+            setSpent("");
+            setLimit("");
+            setDate(new Date().toISOString().slice(0, 10));
+            setNote("");
+        }
+    }, [initialBudget, showAddBudget])
 
     if(!showAddBudget){
         return null;
@@ -41,7 +58,7 @@ const AddBudgetModal = ({
         setShowAddBudget(false);
     };
 
-    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const budget: BudgetFormData = {
@@ -74,7 +91,9 @@ const AddBudgetModal = ({
                 <div className="mb-5 flex items-start justify-between">
 
                     <div>
-                        <h2 className="text-lg font-semibold text-ink">Add budget</h2>
+                        <h2 className="text-lg font-semibold text-ink">
+                            {initialBudget ? 'Edit budget' : 'Add budget'}
+                        </h2>
 
                         <p className="mt-1 text-xs text-muted">
                             A small entry toward a clearer picture.
@@ -172,11 +191,6 @@ const AddBudgetModal = ({
                                 required
                                 className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-xs text-ink outline-none focus:border-brand"
                             />
-                            
-                            <CalendarDays
-                                size={14}
-                                className="pointer-events-none absolute right-3 top-1/2 -traslate-y-1/2 text-muted"
-                            />
                         </div>
                     </div>
 
@@ -219,7 +233,7 @@ const AddBudgetModal = ({
                             type="submit"
                             className="rounded-lg bg-brand px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-brand-dark"
                         >
-                            Save transitions
+                            {initialBudget ? "Save changes" : "Save budget"}
                         </button>
                     </div>
                 </form>
@@ -228,4 +242,4 @@ const AddBudgetModal = ({
     )
 };
 
-export default AddBudgetModal;
+export default BudgetModal;

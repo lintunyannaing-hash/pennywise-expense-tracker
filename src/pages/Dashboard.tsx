@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import { Link } from "react-router";
 import {
     ArrowDownRight,
     ArrowRight,
@@ -25,16 +25,23 @@ import {
     XAxis,
     YAxis,
 } from 'recharts'
-import AddTransactionModal from "../transactions/AddTransactionModal";
-
+import AddTransactionModal from "../Modal/TransactionsModal";
+import { formatCurrency } from "../utils/formatCurrency";
 // --------------------
 // Dashboard sample data
 // --------------------
+import type {
+    Transaction,
+    SummaryCard,
+    MonthlyData,
+    ExpenseData,
+    Budget,
+} from "../type";
 
-const summaryCards = [
+const summaryCards: SummaryCard[] = [
     {
         title: 'Total Balance',
-        amount: '3,425,000',
+        amount: 3425000,
         note: 'Available across your wallet',
         icon: WalletCards,
         iconColor: 'text-brand',
@@ -42,7 +49,7 @@ const summaryCards = [
     },
     {
         title: 'Total Income',
-        amount: '1,850,000',
+        amount: 1850000,
         note: '12.1% vs last month',
         icon: TrendingUp,
         iconColor: 'text-brand',
@@ -50,7 +57,7 @@ const summaryCards = [
     },
     {
         title: 'Total Expenses',
-        amount: '1,125,000',
+        amount: 1125000,
         note: '6.3% vs last month',
         icon: TrendingDown,
         iconColor: 'text-red-500',
@@ -58,7 +65,7 @@ const summaryCards = [
     },
     {
         title: 'Remaining Monthly Budget',
-        amount: '375,000',
+        amount: 375000,
         note: '25% of monthly budget left',
         icon: Wallet,
         iconColor: 'text-brand',
@@ -66,7 +73,7 @@ const summaryCards = [
     },
 ];
 
-const monthlyData = [
+const monthlyData: MonthlyData[] = [
     { month: 'Jun', income: 1500000, expenses: 1100000 },
     { month: 'Jul', income: 1650000, expenses: 1250000 },
     { month: 'Aug', income: 1550000, expenses: 1150000 },
@@ -75,7 +82,7 @@ const monthlyData = [
     { month: 'Nov', income: 2000000, expenses: 1200000 },
 ];
 
-const expenseData = [
+const expenseData: ExpenseData[] = [
     { name: 'Food', value: 28, fill: '#087f5b' },
     { name: 'Transport', value: 11, fill: '#75ad99' },
     { name: 'Shopping', value: 25, fill: '#df9876' },
@@ -83,64 +90,71 @@ const expenseData = [
     { name: 'Bills', value: 27, fill: '#b8ccc5' },
 ];
 
-const transactions = [
+const transactions: Transaction[] = [
     {
+        id: '1',
         title: 'Weekly groceries',
         category: 'Food',
         date: '28 Nov',
         method: 'KBZPay',
-        amount: '-85,000',
+        amount: -85000,
         type: 'expense',
         icon: Utensils,
     },
     {
+        id: '2',
         title: 'Freelance design',
         category: 'Income',
         date: '27 Nov',
         method: 'Bank Transfer',
-        amount: '+350,000',
+        amount: +350000,
         type: 'income',
         icon: ArrowDownRight,
     },
     {
+        id: '3',
         title: 'Internet bill',
         category: 'Bills',
         date: '26 Nov',
         method: 'KBZPay',
-        amount: '-45,000',
+        amount: -45000,
         type: 'expense',
         icon: Receipt,
     },
     {
+        id: '4',
         title: 'Grab ride',
         category: 'Transport',
         date: '25 Nov',
         method: 'Cash',
-        amount: '-8,500',
+        amount: -8500,
         type: 'expense',
         icon: CreditCard,
     },
 ];
 
-const budgets = [
+const budgets: Budget[] = [
     {
+        id: '1',
         name: 'Food',
-        spent: '320,000',
-        limit: '400,000',
+        spent: 320000,
+        limit: 400000,
         percentage: 80,
         color: 'bg-brand',
     },
     {
+        id: '2',
         name: 'Shopping',
-        spent: '280,000',
-        limit: '250,000',
+        spent: 280000,
+        limit: 250000,
         percentage: 112,
         color: 'bg-red-500',
     },
     {
+        id: '3',
         name: 'Bills',
-        spent: '300,000',
-        limit: '350,000',
+        spent: 300000,
+        limit: 350000,
         percentage: 86,
         color: 'bg-brand',
     },
@@ -176,7 +190,7 @@ const Dashboard = () => {
 
             {/* Summary cards */}
             <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {summaryCards.map((card) => {
+                {summaryCards.map((card: SummaryCard) => {
                     const Icon = card.icon
 
                     return(
@@ -184,7 +198,7 @@ const Dashboard = () => {
                             key={card.title}
                             className="rounded-xl border border-border bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
                         >
-                            <div className="flex items-center jusitfy-betweeen">
+                            <div className="flex items-center justify-between gap-2">
                                 <p className="text-xs font-medium text-muted">
                                     {card.title}
                                 </p>
@@ -196,7 +210,7 @@ const Dashboard = () => {
 
                             <div className="mt-3 flex items-baseline gap-2">
                                 <h3 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
-                                    {card.amount}
+                                    {formatCurrency(card.amount)}
                                 </h3>
 
                                 <span className="text-[10px] text-muted">
@@ -367,11 +381,13 @@ const Dashboard = () => {
                         <h2 className="text-sm font-semibold text-ink">
                             Recent transactions
                         </h2>
-
-                        <button className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:text-brand-dark">
-                            View all
-                            <ArrowRight size={13} />
-                        </button>
+                        
+                        <Link to={"/transactions"}>
+                            <button className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:text-brand-dark">
+                                View all
+                                <ArrowRight size={13} />
+                            </button>
+                        </Link>
                     </div>
 
                     <div className="overflow-x-auto">
@@ -387,11 +403,11 @@ const Dashboard = () => {
                             </thead>
 
                             <tbody className="divide-y divide-border">
-                                {transactions.map((transaction) => {
+                                {transactions.map((transaction: Transaction) => {
                                     const Icon = transaction.icon;
 
                                     return(
-                                        <tr key={transaction.title} className="text-[10px]">
+                                        <tr key={transaction.id} className="text-[10px]">
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-2">
                                                     <div className={`flex h-7 w-7 items-center justify-center rounded-lg ${
@@ -424,7 +440,7 @@ const Dashboard = () => {
                                                 ? 'text-brand'
                                                 : 'text-ink'
                                             }`}>
-                                                {transaction.amount}
+                                                {formatCurrency(transaction.amount)}
                                             </td>
                                         </tr>
                                     )
@@ -440,11 +456,13 @@ const Dashboard = () => {
                         <h2 className="text-sm font-semibold text-ink">
                             Monthly budgets
                         </h2>
-
-                        <button className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:text-brand-dark">
-                            Manage
-                            <ArrowRight size={13} />
-                        </button>
+                        
+                        <Link to={'/budgets'}>
+                            <button className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:text-brand-dark">
+                                Manage
+                                <ArrowRight size={13} />
+                            </button>
+                        </Link>
                     </div>
 
                     <p className="mt-2 text-[10px] text-muted">
@@ -452,7 +470,7 @@ const Dashboard = () => {
                     </p>
 
                     <div className="mt-5 space-y-5">
-                        {budgets.map((budget) => (
+                        {budgets.map((budget: Budget) => (
                             <div
                                 key={budget.name}
                             >
@@ -481,7 +499,7 @@ const Dashboard = () => {
                                 </div>
 
                                 <p className="mt-1.5 text-[9px] text-muted">
-                                    {budget.spent} / {budget.limit} MMK
+                                    {formatCurrency(budget.spent)} / {formatCurrency(budget.limit)} MMK
                                     {budget.percentage > 100 && (
                                         <span className="ml-2 font-medium text-red-500">
                                         Over budget

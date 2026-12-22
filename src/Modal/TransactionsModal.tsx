@@ -1,20 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
     X,
     ArrowDown,
     ArrowUp,
-    CalendarDays,
     Info,
 } from "lucide-react";
 
-import type { Dispatch, SetStateAction, SubmitEvent } from "react";
+import type { Dispatch, SetStateAction, FormEvent } from "react";
 
 // Types
 
-type TransactionKind = 'Expense' | 'Income';
+type TransactionKind = 'expense' | 'income';
 
-interface TransactionFormData {
+export interface TransactionFormData {
     type: TransactionKind;
     title: string;
     amount: number;
@@ -24,26 +23,50 @@ interface TransactionFormData {
     note: string;
 };
 
-interface AddTransactionModalProps {
+interface TransactionModalProps {
     showAddTransaction: boolean;
     setShowAddTransaction: Dispatch<SetStateAction<boolean>>;
     onSave?: (transaction: TransactionFormData) => void;
+    initialTransaction?: TransactionFormData | null;
 };
 
-const AddTransactionModal = ({ 
+const TransactionModal = ({ 
     showAddTransaction, 
     setShowAddTransaction,
     onSave,
-}: AddTransactionModalProps) => {
+    initialTransaction = null
+}: TransactionModalProps) => {
 
     // Form states
-    const [type, setType] = useState<TransactionKind>('Expense');
+    const [type, setType] = useState<TransactionKind>('expense');
     const [title, setTitle] = useState('');
     const [amount, setAmount] = useState('');
     const [category, setCategory] = useState('Food');
     const [paymentMethod, setPaymentMethod] = useState('KBZPay');
-    const [date, setDate] = useState('2026-12-11');
+    const [date, setDate] = useState(
+        new Date().toISOString().slice(0, 10)
+    );
     const [note, setNote] = useState('');
+
+    useEffect(() => {
+        if(initialTransaction){
+            setType(initialTransaction.type);
+            setTitle(initialTransaction.title);
+            setAmount(String(initialTransaction.amount));
+            setCategory(initialTransaction.category);
+            setPaymentMethod(initialTransaction.paymentMethod);
+            setDate(initialTransaction.date);
+            setNote(initialTransaction.note);
+        } else {
+            setType("expense");
+            setTitle("");
+            setAmount("");
+            setCategory("Food");
+            setPaymentMethod("KBZPay");
+            setDate(new Date().toISOString().slice(0, 10));
+            setNote("");
+        }
+    }, [initialTransaction, showAddTransaction])
 
     // Important: hide modal when closed
     if(!showAddTransaction){
@@ -56,7 +79,7 @@ const AddTransactionModal = ({
     };
 
     // Submit Form
-    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const transaction: TransactionFormData = {
@@ -76,7 +99,7 @@ const AddTransactionModal = ({
         closeModal();
     };
 
-    const categories = type === 'Expense'
+    const categories = type === 'expense'
         ? ['Food', 'Transport', 'Shopping', 'Education', 'Bills', 'Other']
         : ['Salary', 'Freelance', 'Business', 'Investment', 'Other']
     ;
@@ -90,14 +113,16 @@ const AddTransactionModal = ({
         >
             <div
                 onClick={(event) => event.stopPropagation()}
-                className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+                className="max-h-[95vh] w-full max-w-md  rounded-2xl bg-white px-6 py-4 shadow-xl"
             >
 
                 {/* Modal Heading */}
-                <div className="mb-5 flex items-start justify-between">
+                <div className="mb-4 flex items-start justify-between">
 
                     <div>
-                        <h2 className="text-lg font-semibold text-ink">Add transaction</h2>
+                        <h2 className="text-lg font-semibold text-ink">
+                            {initialTransaction ? "Edit transaction" : "Add transaction"}
+                        </h2>
 
                         <p className="mt-1 text-xs text-muted">
                             A small entry toward a clearer picture.
@@ -115,11 +140,11 @@ const AddTransactionModal = ({
                 </div>
 
                 {/* Transaction Form */}
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-3">
 
                     {/* Transaction Type */}
                     <div>
-                        <label className="mb-2 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Transaction type
                         </label>
 
@@ -128,11 +153,11 @@ const AddTransactionModal = ({
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setType('Expense')
+                                    setType('expense')
                                     setCategory('Food')
                                 }}
                                 className={`flex items-center justify-center gap-2 rounded-md py-2 text-xs font-medium transition-colors ${
-                                    type === 'Expense'
+                                    type === 'expense'
                                         ? 'bg-white  text-red-500 shadow-sm'
                                         : 'text-muted hover:text-ink'
                                     }`}
@@ -144,11 +169,11 @@ const AddTransactionModal = ({
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setType('Income');
+                                    setType('income');
                                     setCategory('Salary')
                                 }}
                                 className={`flex items-center justify-center gap-2 rounded-md py-2 text-xs font-medium transition-colors ${
-                                    type === 'Income'
+                                    type === 'income'
                                         ? 'bg-white text-brand shadow-sm'
                                         : 'text-muted hover:text-ink'
                                     }`}
@@ -161,7 +186,7 @@ const AddTransactionModal = ({
 
                     {/* Transition title */}
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Transition title
                         </label>
 
@@ -171,13 +196,13 @@ const AddTransactionModal = ({
                             onChange={e => setTitle(e.target.value)}
                             placeholder="e.g. Weekly groceries"
                             required
-                            className="w-full rounded-lg border border-border px-3 py-2.5 text-xs outline-none transition-colors focus:border-brand"
+                            className="w-full rounded-lg border border-border px-3 py-2 text-xs outline-none transition-colors focus:border-brand"
                         />
                     </div>
 
                     {/* Amount */}
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Amount
                         </label>
 
@@ -190,14 +215,14 @@ const AddTransactionModal = ({
                                 onChange={e => setAmount(e.target.value)}
                                 placeholder="85000"
                                 required
-                                className="w-full py-2.5 text-sm font-semibold text-ink outline-none"
+                                className="w-full py-2 text-sm font-semibold text-ink outline-none"
                             />
                             <span className="text-[10px] text-muted">
                                 MMK
                             </span>
                         </div>
 
-                        <p className="mt-1.5 text-[10px] text-muted">
+                        <p className="mt-1 text-[10px] text-muted">
                             Enter an amount in Myanmar Kyat (MMK).
                         </p>
                     </div>
@@ -206,17 +231,17 @@ const AddTransactionModal = ({
                     <div className="grid grid-cols-2 gap-3">
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-ink">
+                            <label className="mb-1 block text-xs font-medium text-ink">
                                 Category
                             </label>
 
                             <select
                                 value={category}
                                 onChange={e => setCategory(e.target.value)}
-                                className="w-full rounded-lg border border-border bg-white px-2 py-2.5 text-xs outline-none focus:border-brand"
+                                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-xs outline-none focus:border-brand"
                             >
                                 {categories.map((item) => (
-                                    <option value="item" key={item}>
+                                    <option value={item} key={item}>
                                         {item}
                                     </option>
                                 ))}
@@ -224,14 +249,14 @@ const AddTransactionModal = ({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-ink">
+                            <label className="mb-1 block text-xs font-medium text-ink">
                                 Payment method
                             </label>
 
                             <select
                                 value={paymentMethod}
                                 onChange={e => setPaymentMethod(e.target.value)}
-                                className="w-full rounded-lg border border-border bg-white px-2 py-2.5 text-xs outline-none focus:border-brand"
+                                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-xs outline-none focus:border-brand"
                             >
                                 {paymentOption.map((item) => (
                                     <option value={item} key={item}>
@@ -244,7 +269,7 @@ const AddTransactionModal = ({
 
                     {/* Date */}
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Date
                         </label>
 
@@ -254,19 +279,14 @@ const AddTransactionModal = ({
                                 value={date}
                                 onChange={e => setDate(e.target.value)}
                                 required
-                                className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-xs text-ink outline-none focus:border-brand"
-                            />
-                            
-                            <CalendarDays
-                                size={14}
-                                className="pointer-events-none absolute right-3 top-1/2 -traslate-y-1/2 text-muted"
+                                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-xs text-ink outline-none focus:border-brand"
                             />
                         </div>
                     </div>
 
                     {/* Note */}
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-ink">
+                        <label className="mb-1 block text-xs font-medium text-ink">
                             Note (optional)
                         </label>
 
@@ -303,7 +323,7 @@ const AddTransactionModal = ({
                             type="submit"
                             className="rounded-lg bg-brand px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-brand-dark"
                         >
-                            Save transitions
+                            {initialTransaction ? "Save changes" : "Save transaction"}
                         </button>
                     </div>
                 </form>
@@ -312,5 +332,5 @@ const AddTransactionModal = ({
     )
 }
 
-export default AddTransactionModal;
+export default TransactionModal;
 

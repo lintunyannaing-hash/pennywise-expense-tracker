@@ -16,101 +16,182 @@ import {
     Wallet,
     Pen,
     Trash,
+    MoreHorizontal,
 } from 'lucide-react'
-import AddTransactionModal from "../Modal/AddTransactionModal";
+import TransactionModal, { type TransactionFormData} from "../Modal/TransactionsModal";
+
+import type {
+    Transaction
+} from "../type";
+
+import { formatCurrency } from "../utils/formatCurrency";
+
+interface TransactionProp extends Transaction{
+    color: string;
+    note: string;
+};
 
 // Sample transaction data for the UI
-const transactionData = [
+const initialTransactionData: TransactionProp[] = [
     {
-        id: 1,
+        id: '1',
         title: 'Weekly groceries',
         category: 'Food',
         date: 'November 28, 2026',
         method: 'KBZPay',
         amount: 85000,
-        type: 'Expense',
+        type: 'expense',
         icon: Utensils,
         color: 'bg-orange-50 text-orange-600',
+        note: ""
     },
     {
-        id: 2,
+        id: '2',
         title: 'Freelance design',
         category: 'Salary',
         date: 'November 27, 2026',
         method: 'Bank Transfer',
         amount: 350000,
-        type: 'Income',
+        type: 'income',
         icon: Wallet,
         color: 'bg-brand-light text-brand',
+        note: ""
     },
     {
-        id: 3,
+        id: '3',
         title: 'Internet bill',
         category: 'Bills',
         date: 'November 26, 2026',
         method: 'KBZPay',
         amount: 45000,
-        type: 'Expense',
+        type: 'expense',
         icon: Receipt,
         color: 'bg-blue-50 text-blue-600',
+        note: ""
     },
     {
-        id: 4,
+        id: '4',
         title: 'Grab ride',
         category: 'Transport',
         date: 'November 25, 2026',
         method: 'Cash',
         amount: 8500,
-        type: 'Expense',
+        type: 'expense',
         icon: Car,
         color: 'bg-purple-50 text-purple-600',
+        note: ""
     },
     {
-        id: 5,
+        id: '5',
         title: 'Online course',
         category: 'Education',
         date: 'November 23, 2026',
         method: 'KBZPay',
         amount: 65000,
-        type: 'Expense',
+        type: 'expense',
         icon: GraduationCap,
         color: 'bg-indigo-50 text-indigo-600',
+        note: ""
     },
     {
-        id: 6,
+        id: '6',
         title: 'New headphones',
         category: 'Shopping',
         date: 'November 21, 2026',
         method: 'Cash',
         amount: 120000,
-        type: 'Expense',
+        type: 'expense',
         icon: ShoppingBag,
         color: 'bg-pink-50 text-pink-600',
+        note: ""
     },
     {
-        id: 7,
+        id: '7',
         title: 'Project payment',
         category: 'Salary',
         date: 'November 19, 2026',
         method: 'Bank Transfer',
         amount: 500000,
-        type: 'Income',
+        type: 'income',
         icon: Wallet,
         color: 'bg-brand-light text-brand',
+        note: ""
     },
 ];
 
-const Categories = ['All categories', 'Food', 'Salary', 'Bills', 'Transport', 'Education', 'Shopping', 'Others...'];
+import { type LucideIcon } from "lucide-react";
+const getTransactionStyle = (category: string, type: string) => {
+    const styles: Record<string, { icon: LucideIcon; color: string }> = {
+        Food: {
+            icon: Utensils,
+            color: 'bg-orange-50 text-orange-600',
+        },
+        Transport: {
+            icon: Car,
+            color: 'bg-purple-50 text-purple-600',
+        },
+        Shopping: {
+            icon: ShoppingBag,
+            color: 'bg-pink-50 text-pink-600',
+        },
+        Education: {
+            icon: GraduationCap,
+            color: 'bg-indigo-50 text-indigo-600',
+        },
+        Bills: {
+            icon: Receipt,
+            color: 'bg-blue-50 text-blue-600',
+        },
+        Salary: {
+            icon: Wallet,
+            color: 'bg-brand-light text-brand',
+        },
+        Freelance: {
+            icon: Wallet,
+            color: 'bg-brand-light text-brand',
+        },
+        Business: {
+            icon: Wallet,
+            color: 'bg-brand-light text-brand',
+        },
+        Investment: {
+            icon: Wallet,
+            color: 'bg-brand-light text-brand',
+        },
+        Other: {
+            icon: MoreHorizontal,
+            color: 'bg-gray-100 text-gray-600',
+        },
+    };
+
+    return styles[category] ?? {
+        icon: MoreHorizontal,
+        color: type === 'income'
+            ? 'bg-brand-light text-brand'
+            : 'bg-gray-100 text-gray-600',
+    };
+};
+
+const Categories = [
+    'All categories',
+    'Food',
+    'Transport',
+    'Shopping',
+    'Education',
+    'Bills',
+    'Other',
+    'Salary',
+    'Freelance',
+    'Business',
+    'Investment',
+];
 
 const TransactionType = [
     {label: 'All transaction', value: 'All'},
-    {label: 'Income', value: 'Income'},
-    {label: 'Expenses', value: 'Expense'},
+    {label: 'Income', value: 'income'},
+    {label: 'Expenses', value: 'expense'},
 ];
 
-const formatAmount = (amount: number) => {
-    return amount.toLocaleString('en-US');
-}
 
 const Transactions = () => {
 
@@ -118,7 +199,92 @@ const Transactions = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeCategory, setActiveCategory] = useState('All categories');
     const [showFilters, setShowFilters] = useState(false);
+    // Add Transaction Modal
     const [showAddTransaction, setShowAddTransaction] = useState(false);
+    // Edit Transaction Modal
+    const [editTransaction, setEditTransaction] = useState(false);
+
+    const [transactionData, setTransactionData] = 
+        useState<TransactionProp[]>(initialTransactionData)
+    ;
+
+    // Select transaction for Editing
+    const [selectedTransaction, setSelectedTransaction] = 
+        useState<TransactionProp | null>(null)
+    ;
+
+    // Total Income
+    const totalIncome = transactionData
+        .filter(d => d.type === 'income')
+        .reduce((total, k) => total + k.amount, 0)
+    ;
+
+    // Total Expense
+    const totalExpense = transactionData
+        .filter(d => d.type === 'expense')
+        .reduce((total, k) => total + k.amount, 0)
+    ;
+
+    const NetCashFlow = totalIncome - totalExpense;
+
+    // Add Transaction Section
+    const handleAddTransaction = (transaction: TransactionFormData) => {
+        const style = getTransactionStyle(
+            transaction.category,
+            transaction.type
+        )
+        const newTransaction: TransactionProp = {
+            id: crypto.randomUUID(),
+            title: transaction.title,
+            category: transaction.category,
+            date: transaction.date,
+            method: transaction.paymentMethod,
+            amount: transaction.amount,
+            type: transaction.type,
+            icon: style.icon,
+            color: style.color,
+            note: transaction.note,
+        };
+
+        setTransactionData((prev) => [...prev, newTransaction]);
+
+        setShowAddTransaction(false);
+    };
+
+    // Update Transaction Section
+    const handleUpdateTransaction = (transaction: TransactionFormData) => {
+        if(!selectedTransaction) return;
+
+        const style = getTransactionStyle(
+            transaction.category,
+            transaction.type
+        );
+
+        const updatedTransaction: TransactionProp = {
+            ...selectedTransaction,
+            title: transaction.title,
+            category: transaction.category,
+            date: transaction.date,
+            method: transaction.paymentMethod,
+            amount: transaction.amount,
+            type: transaction.type,
+            note: transaction.note,
+            icon: style.icon,
+            color: style.color
+        };
+
+        setTransactionData(prev => 
+            prev.map(item => 
+                item.id === selectedTransaction.id
+                    ? updatedTransaction
+                    : item
+            )
+        );
+
+        setSelectedTransaction(null);
+        setEditTransaction(false);
+    }
+
 
     const [selectedDate, setSelectedDate] = useState("");
     // get current date
@@ -167,6 +333,15 @@ const Transactions = () => {
         setCurrentPage(1);
     }, [activeType, activeCategory, searchQuery, selectedDate]);
 
+    useEffect(() => {
+        if (currentPage > totalPages && totalPages > 0) {
+            setCurrentPage(totalPages);
+        }
+
+        if (totalPages === 0 && currentPage !== 1) {
+            setCurrentPage(1);
+        }
+    }, [currentPage, totalPages]);
 
     return (
         <div className="mx-auto max-w-[1400px] p-5 sm:p-8">
@@ -202,8 +377,8 @@ const Transactions = () => {
                             <ArrowDownLeft size={18} />
                         </div>
                     </div>
-                    <h2 className="mt-3 text-2xl font-bold text-ink">
-                        +1,850,000 <span className="text-xs font-normal text-muted">MMK</span>
+                    <h2 className="mt-3 text-2xl font-bold text-brand">
+                        {formatCurrency(totalIncome)} <span className="text-xs font-normal text-muted">MMK</span>
                     </h2>
                 </article>
 
@@ -217,7 +392,7 @@ const Transactions = () => {
                         </div>
                     </div>
                     <h2 className="mt-3 text-2xl font-bold text-red-500">
-                        -1,125,500 <span className="text-xs font-normal text-muted">MMK</span>
+                        {formatCurrency(totalExpense)} <span className="text-xs font-normal text-muted">MMK</span>
                     </h2>
                 </article>
 
@@ -231,7 +406,7 @@ const Transactions = () => {
                         </div>
                     </div>
                     <h2 className="mt-3 text-2xl font-bold text-ink">
-                        +725,500 <span className="text-xs font-normal text-muted">MMK</span>
+                        {formatCurrency(NetCashFlow)} <span className="text-xs font-normal text-muted">MMK</span>
                     </h2>
                 </article>
             </section>
@@ -385,7 +560,13 @@ const Transactions = () => {
                                         </td>
 
                                         <td className="px-4 py-3.5 text-xs text-muted">
-                                            {transaction.date}
+                                            {new Date(
+                                                transaction.date + "T12:00:00"
+                                            ).toLocaleDateString("en-GB", {
+                                                day: "2-digit",
+                                                month: "short",
+                                                year: "numeric"
+                                            })}
                                         </td>
 
                                         <td className="px-4 py-3.5 text-xs text-muted">
@@ -393,18 +574,42 @@ const Transactions = () => {
                                         </td>
 
                                         <td className={`px-5 py-3.5 text-right text-xs font-semibold ${
-                                            transaction.type === 'Income'
+                                            transaction.type === 'income'
                                                 ? 'text-brand'
                                                 : 'text-ink'
                                             }
                                         `}>
-                                            {transaction.type === 'Income' ? '+' : '-'}
-                                            {formatAmount(transaction.amount)} MMK
+                                            {transaction.type === 'income' ? '+' : '-'}
+                                            {formatCurrency(transaction.amount)} MMK
                                         </td>
 
-                                        <td className="px-4 py-4 text-xs flex items-center justify-between">
-                                            <Pen size={15} className="text-brand"/>
-                                            <Trash size={15} className="text-red-600"/>
+                                        <td className="px-4 py-4">
+                                            <div className="flex items-center justify-center gap-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSelectedTransaction(transaction);
+                                                        setEditTransaction(true);
+                                                    }}
+                                                    aria-label={`Edit ${transaction.title}`}
+                                                    className="text-brand hover:text-brand-dark"
+                                                >
+                                                    <Pen size={15} />
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Delete ${transaction.title}`}
+                                                    onClick={() => {
+                                                        setTransactionData(prev =>
+                                                            prev.filter(item => item.id !== transaction.id)
+                                                        );
+                                                    }}
+                                                    className="text-red-600 hover:text-red-700"
+                                                >
+                                                    <Trash size={15} />
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 )
@@ -481,12 +686,28 @@ const Transactions = () => {
 
             {/* Add Transaction modal */}
             {showAddTransaction && (
-                <AddTransactionModal
+                <TransactionModal
                     showAddTransaction={showAddTransaction}
                     setShowAddTransaction={setShowAddTransaction}
-                    onSave={(transaction) => {
-                        console.log("Saved:", transaction);
+                    onSave={handleAddTransaction}
+                />
+            )}
+
+            {/* Edit Transaction Modal */}
+            {editTransaction && selectedTransaction && (
+                <TransactionModal
+                    showAddTransaction={editTransaction}
+                    setShowAddTransaction={setEditTransaction}
+                    initialTransaction = {{
+                        type: selectedTransaction.type,
+                        title: selectedTransaction.title,
+                        amount: selectedTransaction.amount,
+                        category: selectedTransaction.category,
+                        date: selectedTransaction.date,
+                        paymentMethod: selectedTransaction.method,
+                        note: selectedTransaction.note,
                     }}
+                    onSave={handleUpdateTransaction}
                 />
             )}
         </div>

@@ -4,6 +4,7 @@ import AppLayout from "./layout/AppLayout";
 import Dashboard from "./pages/Dashboard";
 import Transactions from "./pages/Transactions";
 import Budgets from "./pages/Budgets"
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -12,7 +13,7 @@ function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/budgets" element={<Budgets />}/>
-        <Route path="/profile" element={<div className="p-8">Profile page comming soon.</div>} />
+        <Route path="/profile" element={<Profile />}/>
       </Route>
     </Routes>
   )

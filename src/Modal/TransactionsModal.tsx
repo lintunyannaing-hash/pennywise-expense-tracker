@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
     X,
@@ -7,13 +7,13 @@ import {
     Info,
 } from "lucide-react";
 
-import type { Dispatch, SetStateAction, SubmitEvent } from "react";
+import type { Dispatch, SetStateAction, FormEvent } from "react";
 
 // Types
 
-type TransactionKind = 'Expense' | 'Income';
+type TransactionKind = 'expense' | 'income';
 
-interface TransactionFormData {
+export interface TransactionFormData {
     type: TransactionKind;
     title: string;
     amount: number;
@@ -23,26 +23,50 @@ interface TransactionFormData {
     note: string;
 };
 
-interface AddTransactionModalProps {
+interface TransactionModalProps {
     showAddTransaction: boolean;
     setShowAddTransaction: Dispatch<SetStateAction<boolean>>;
     onSave?: (transaction: TransactionFormData) => void;
+    initialTransaction?: TransactionFormData | null;
 };
 
-const AddTransactionModal = ({ 
+const TransactionModal = ({ 
     showAddTransaction, 
     setShowAddTransaction,
     onSave,
-}: AddTransactionModalProps) => {
+    initialTransaction = null
+}: TransactionModalProps) => {
 
     // Form states
-    const [type, setType] = useState<TransactionKind>('Expense');
+    const [type, setType] = useState<TransactionKind>('expense');
     const [title, setTitle] = useState('');
     const [amount, setAmount] = useState('');
     const [category, setCategory] = useState('Food');
     const [paymentMethod, setPaymentMethod] = useState('KBZPay');
-    const [date, setDate] = useState('2026-12-11');
+    const [date, setDate] = useState(
+        new Date().toISOString().slice(0, 10)
+    );
     const [note, setNote] = useState('');
+
+    useEffect(() => {
+        if(initialTransaction){
+            setType(initialTransaction.type);
+            setTitle(initialTransaction.title);
+            setAmount(String(initialTransaction.amount));
+            setCategory(initialTransaction.category);
+            setPaymentMethod(initialTransaction.paymentMethod);
+            setDate(initialTransaction.date);
+            setNote(initialTransaction.note);
+        } else {
+            setType("expense");
+            setTitle("");
+            setAmount("");
+            setCategory("Food");
+            setPaymentMethod("KBZPay");
+            setDate(new Date().toISOString().slice(0, 10));
+            setNote("");
+        }
+    }, [initialTransaction, showAddTransaction])
 
     // Important: hide modal when closed
     if(!showAddTransaction){
@@ -55,7 +79,7 @@ const AddTransactionModal = ({
     };
 
     // Submit Form
-    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const transaction: TransactionFormData = {
@@ -75,7 +99,7 @@ const AddTransactionModal = ({
         closeModal();
     };
 
-    const categories = type === 'Expense'
+    const categories = type === 'expense'
         ? ['Food', 'Transport', 'Shopping', 'Education', 'Bills', 'Other']
         : ['Salary', 'Freelance', 'Business', 'Investment', 'Other']
     ;
@@ -96,7 +120,9 @@ const AddTransactionModal = ({
                 <div className="mb-4 flex items-start justify-between">
 
                     <div>
-                        <h2 className="text-lg font-semibold text-ink">Add transaction</h2>
+                        <h2 className="text-lg font-semibold text-ink">
+                            {initialTransaction ? "Edit transaction" : "Add transaction"}
+                        </h2>
 
                         <p className="mt-1 text-xs text-muted">
                             A small entry toward a clearer picture.
@@ -127,11 +153,11 @@ const AddTransactionModal = ({
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setType('Expense')
+                                    setType('expense')
                                     setCategory('Food')
                                 }}
                                 className={`flex items-center justify-center gap-2 rounded-md py-2 text-xs font-medium transition-colors ${
-                                    type === 'Expense'
+                                    type === 'expense'
                                         ? 'bg-white  text-red-500 shadow-sm'
                                         : 'text-muted hover:text-ink'
                                     }`}
@@ -143,11 +169,11 @@ const AddTransactionModal = ({
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setType('Income');
+                                    setType('income');
                                     setCategory('Salary')
                                 }}
                                 className={`flex items-center justify-center gap-2 rounded-md py-2 text-xs font-medium transition-colors ${
-                                    type === 'Income'
+                                    type === 'income'
                                         ? 'bg-white text-brand shadow-sm'
                                         : 'text-muted hover:text-ink'
                                     }`}
@@ -215,7 +241,7 @@ const AddTransactionModal = ({
                                 className="w-full rounded-lg border border-border bg-white px-2 py-2 text-xs outline-none focus:border-brand"
                             >
                                 {categories.map((item) => (
-                                    <option value="item" key={item}>
+                                    <option value={item} key={item}>
                                         {item}
                                     </option>
                                 ))}
@@ -297,7 +323,7 @@ const AddTransactionModal = ({
                             type="submit"
                             className="rounded-lg bg-brand px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-brand-dark"
                         >
-                            Save transitions
+                            {initialTransaction ? "Save changes" : "Save transaction"}
                         </button>
                     </div>
                 </form>
@@ -306,5 +332,5 @@ const AddTransactionModal = ({
     )
 }
 
-export default AddTransactionModal;
+export default TransactionModal;
 

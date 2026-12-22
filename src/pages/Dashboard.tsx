@@ -12,7 +12,6 @@ import {
     WalletCards,
     TrendingDown,
     TrendingUp,
-    type LucideIcon,
 } from 'lucide-react'
 
 import {
@@ -26,52 +25,20 @@ import {
     XAxis,
     YAxis,
 } from 'recharts'
-import AddTransactionModal from "../Modal/AddTransactionModal";
+import AddTransactionModal from "../Modal/TransactionsModal";
 import { formatCurrency } from "../utils/formatCurrency";
 // --------------------
 // Dashboard sample data
 // --------------------
+import type {
+    Transaction,
+    SummaryCard,
+    MonthlyData,
+    ExpenseData,
+    Budget,
+} from "../type";
 
-interface SummaryCardProps {
-    title: string;
-    amount: number;
-    note: string;
-    icon: LucideIcon,
-    iconColor: string;
-    iconBackground: string;
-};
-
-interface monthlyDataProps {
-    month: string;
-    income: number;
-    expenses: number;
-};
-
-interface expenseDataProps {
-    name: string;
-    value: number;
-    fill: string;
-};
-
-interface transactionsProps {
-    title: string;
-    category: string;
-    date: string;
-    method: string;
-    amount: number;
-    type: string;
-    icon: LucideIcon;
-};
-
-interface budgetsProps {
-    name: string;
-    spent: number;
-    limit: number;
-    percentage: number;
-    color: string;
-};
-
-const summaryCards: SummaryCardProps[] = [
+const summaryCards: SummaryCard[] = [
     {
         title: 'Total Balance',
         amount: 3425000,
@@ -106,7 +73,7 @@ const summaryCards: SummaryCardProps[] = [
     },
 ];
 
-const monthlyData: monthlyDataProps[] = [
+const monthlyData: MonthlyData[] = [
     { month: 'Jun', income: 1500000, expenses: 1100000 },
     { month: 'Jul', income: 1650000, expenses: 1250000 },
     { month: 'Aug', income: 1550000, expenses: 1150000 },
@@ -115,7 +82,7 @@ const monthlyData: monthlyDataProps[] = [
     { month: 'Nov', income: 2000000, expenses: 1200000 },
 ];
 
-const expenseData: expenseDataProps[] = [
+const expenseData: ExpenseData[] = [
     { name: 'Food', value: 28, fill: '#087f5b' },
     { name: 'Transport', value: 11, fill: '#75ad99' },
     { name: 'Shopping', value: 25, fill: '#df9876' },
@@ -123,8 +90,9 @@ const expenseData: expenseDataProps[] = [
     { name: 'Bills', value: 27, fill: '#b8ccc5' },
 ];
 
-const transactions: transactionsProps[] = [
+const transactions: Transaction[] = [
     {
+        id: '1',
         title: 'Weekly groceries',
         category: 'Food',
         date: '28 Nov',
@@ -134,6 +102,7 @@ const transactions: transactionsProps[] = [
         icon: Utensils,
     },
     {
+        id: '2',
         title: 'Freelance design',
         category: 'Income',
         date: '27 Nov',
@@ -143,6 +112,7 @@ const transactions: transactionsProps[] = [
         icon: ArrowDownRight,
     },
     {
+        id: '3',
         title: 'Internet bill',
         category: 'Bills',
         date: '26 Nov',
@@ -152,6 +122,7 @@ const transactions: transactionsProps[] = [
         icon: Receipt,
     },
     {
+        id: '4',
         title: 'Grab ride',
         category: 'Transport',
         date: '25 Nov',
@@ -162,8 +133,9 @@ const transactions: transactionsProps[] = [
     },
 ];
 
-const budgets: budgetsProps[] = [
+const budgets: Budget[] = [
     {
+        id: '1',
         name: 'Food',
         spent: 320000,
         limit: 400000,
@@ -171,6 +143,7 @@ const budgets: budgetsProps[] = [
         color: 'bg-brand',
     },
     {
+        id: '2',
         name: 'Shopping',
         spent: 280000,
         limit: 250000,
@@ -178,6 +151,7 @@ const budgets: budgetsProps[] = [
         color: 'bg-red-500',
     },
     {
+        id: '3',
         name: 'Bills',
         spent: 300000,
         limit: 350000,
@@ -216,7 +190,7 @@ const Dashboard = () => {
 
             {/* Summary cards */}
             <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {summaryCards.map((card: SummaryCardProps) => {
+                {summaryCards.map((card: SummaryCard) => {
                     const Icon = card.icon
 
                     return(
@@ -429,11 +403,11 @@ const Dashboard = () => {
                             </thead>
 
                             <tbody className="divide-y divide-border">
-                                {transactions.map((transaction: transactionsProps) => {
+                                {transactions.map((transaction: Transaction) => {
                                     const Icon = transaction.icon;
 
                                     return(
-                                        <tr key={transaction.title} className="text-[10px]">
+                                        <tr key={transaction.id} className="text-[10px]">
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-2">
                                                     <div className={`flex h-7 w-7 items-center justify-center rounded-lg ${
@@ -496,7 +470,7 @@ const Dashboard = () => {
                     </p>
 
                     <div className="mt-5 space-y-5">
-                        {budgets.map((budget: budgetsProps) => (
+                        {budgets.map((budget: Budget) => (
                             <div
                                 key={budget.name}
                             >

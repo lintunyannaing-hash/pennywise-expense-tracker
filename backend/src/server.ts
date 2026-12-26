@@ -5,9 +5,10 @@ import helmet from "helmet";
 import morgan from "morgan";
 
 // import routes
-import dashboardRoutes from "./routes/dashboardRoutes.js";
-import transactionRoutes from "./routes/transactionRoutes.js";
-import budgetRoutes from "./routes/budgetRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.ts";
+import transactionRoutes from "./routes/transactionRoutes.ts";
+import budgetRoutes from "./routes/budgetsRoutes.ts"
+import {connectDB} from "./config/db.ts";
 
 
 dotenv.config();
@@ -16,6 +17,7 @@ const app = express();
 
 //Middleware
 app.use(helmet());
+
 app.use(cors({
     origin: process.env.CLIENT_URL,
 }));
@@ -37,9 +39,14 @@ app.use("/api/transaction", transactionRoutes);
 app.use("/api/budget", budgetRoutes);
 // -----------------------------------------------------
 
-// Server
-const PORT = process.env.PORT || 5000;
+// Start Server only after connecting to MongoDB
+const startServer = async () => {
+    const PORT = process.env.PORT || 5000;
+    await connectDB().then(() => {
+        app.listen(PORT, () => {
+            console.log(`Pennywise server is running on port ${PORT}`);
+        });
+    });
+};
 
-app.listen(PORT, () => {
-    console.log(`Pennywise server is running on port ${PORT}`);
-});
+startServer();

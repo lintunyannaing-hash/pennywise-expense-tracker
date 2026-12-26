@@ -47,7 +47,10 @@ const budgetSchema = new Schema<BudgetProps>(
 );
 
 // Index for newest-first budget queries
-budgetSchema.index({ createdAt: -1 });
+budgetSchema.index(
+    { title: 1, date: 1 },
+    { unique: true }
+);
 
 const BudgetModel: Model<BudgetProps> =
     (mongoose.models.Budget as Model<BudgetProps> | undefined) ||

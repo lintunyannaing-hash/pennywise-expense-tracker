@@ -1,11 +1,9 @@
 import express from "express";
 // Need to implement controllers for functions in dashboard
+import { getDashboard } from "../controllers/dashboardController.ts";
 
 const router = express.Router();
 
-router.get("/", (req, res) => {
-    console.log("Dashboard Page");
-    res.status(200).send("Dashboard Page!");
-});
+router.get("/", getDashboard);
 
 export default router;

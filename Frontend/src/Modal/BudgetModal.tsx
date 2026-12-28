@@ -27,6 +27,9 @@ const BudgetModal = ({
     const [date, setDate] = useState("2026-12-11");
     const [note, setNote] = useState("");
 
+    // Option 
+    const CATEGORY_OPTIONS = ["Food", "Transport", "Shopping", "Education", "Bills", "Other"];
+
     useEffect(() => {
         if (initialBudget) {
             setTitle(initialBudget.title);
@@ -96,19 +99,25 @@ const BudgetModal = ({
 
                 {/* Budget Form */}
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    {/* Budget title */}
+                    {/* Budget Category */}
                     <div>
                         <label className="mb-1.5 block text-xs font-medium text-ink">
-                            Budget title
+                            Category
                         </label>
-                        <input
-                            type="text"
+                        <select
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            placeholder="e.g. Electric Bills"
+                            className="w-full rounded-lg border border-border bg-white px-2 py-2.5 text-xs outline-none focus:border-brand"
                             required
-                            className="w-full rounded-lg border border-border px-3 py-2.5 text-xs outline-none transition-colors focus:border-brand"
-                        />
+                        >
+                            <option value="">Select Category...</option>
+                            {CATEGORY_OPTIONS.map((c) => (
+                                <option value={c} key={c}>{c}</option>
+                            ))}
+                        </select>
+                        <p className="mt-1 text-[10px] text-muted">
+                            Must match a transaction category so spending is tracked correctly.
+                        </p>
                     </div>
 
                     {/* Limit amount */}

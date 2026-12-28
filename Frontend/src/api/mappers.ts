@@ -7,7 +7,6 @@ import type {
 
 import type {
     DashboardData,
-    RecentTransactionItem,
 } from "./dashboardApi";
 
 import {

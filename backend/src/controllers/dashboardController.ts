@@ -1,4 +1,3 @@
-
 import type { Request, Response } from "express";
 import TransactionModel from "../models/Transaction.ts";
 import BudgetModel from "../models/Budget.ts";
@@ -72,11 +71,26 @@ interface MonthlyBudgetItem {
 // ---------- dashboard controller ----------
 
 export const getDashboard = async (
-    _req: Request,
+    req: Request,
     res: Response
 ) => {
     try {
-        const now = new Date();
+        // Parse ?month=YYYY-MM; fall back to current month if missing/invalid.
+        const monthParam =
+            typeof req.query.month === "string"
+                ? req.query.month
+                : undefined;
+
+        let now = new Date();
+
+        if (monthParam && /^\d{4}-\d{2}$/.test(monthParam)) {
+            const [y, m] = monthParam.split("-").map(Number);
+
+            if (m >= 1 && m <= 12 && y >= 1970 && y <= 9999) {
+                // Use the first day of the selected month (UTC).
+                now = new Date(Date.UTC(y, m - 1, 1));
+            }
+        }
 
         const {
             start: currentMonthStart,
@@ -124,7 +138,7 @@ export const getDashboard = async (
         );
 
         // ============================================================
-        // 2. CURRENT-MONTH EXPENSES GROUPED BY CATEGORY
+        // 2. CURRENT-MONTH (selected month) EXPENSES BY CATEGORY
         // ============================================================
 
         const currentMonthExpenseRows =
@@ -173,7 +187,6 @@ export const getDashboard = async (
                 },
             ]);
 
-        // Map normalized category names to actual spending.
         const currentMonthExpenseByNorm =
             new Map<string, number>();
 
@@ -194,7 +207,7 @@ export const getDashboard = async (
         }
 
         // ============================================================
-        // 3. MONTHLY INCOME VS EXPENSE (LAST SIX MONTHS)
+        // 3. MONTHLY INCOME VS EXPENSE (SIX MONTHS ENDING AT selected)
         // ============================================================
 
         const monthlyOverviewRows =
@@ -268,7 +281,7 @@ export const getDashboard = async (
 
         const monthlyOverview: MonthlyOverviewItem[] = [];
 
-        // Generate all six months, including months with no transactions.
+        // Generate all six months ending at `now`, including zero months.
         for (let i = MONTHS_WINDOW - 1; i >= 0; i--) {
             const date = new Date(
                 Date.UTC(
@@ -302,7 +315,7 @@ export const getDashboard = async (
         }
 
         // ============================================================
-        // 4. FOUR MOST RECENT TRANSACTIONS
+        // 4. FOUR MOST RECENT TRANSACTIONS (global)
         // ============================================================
 
         const recentTransactions = await TransactionModel.find()
@@ -318,7 +331,7 @@ export const getDashboard = async (
             .lean();
 
         // ============================================================
-        // 5. CURRENT-MONTH BUDGET OVERVIEW
+        // 5. SELECTED-MONTH BUDGET OVERVIEW
         // ============================================================
 
         const currentMonthBudgets = await BudgetModel.find({
@@ -328,8 +341,6 @@ export const getDashboard = async (
             },
         }).lean();
 
-        // Merge budgets with matching normalized category names.
-        // Normally there should only be one budget per category/month.
         const budgetLimitByNorm = new Map<
             string,
             {
@@ -339,13 +350,9 @@ export const getDashboard = async (
         >();
 
         for (const budget of currentMonthBudgets) {
-            const categoryKey = normalizeCategory(
-                budget.title
-            );
+            const categoryKey = normalizeCategory(budget.title);
 
-            const existing = budgetLimitByNorm.get(
-                categoryKey
-            );
+            const existing = budgetLimitByNorm.get(categoryKey);
 
             if (existing) {
                 existing.limit += budget.limit;
@@ -362,10 +369,7 @@ export const getDashboard = async (
         let totalBudgetLimit = 0;
         let totalBudgetedSpending = 0;
 
-        for (const [
-            categoryKey,
-            budget,
-        ] of budgetLimitByNorm) {
+        for (const [categoryKey, budget] of budgetLimitByNorm) {
             const spent =
                 currentMonthExpenseByNorm.get(categoryKey) ?? 0;
 
@@ -373,9 +377,7 @@ export const getDashboard = async (
 
             const percentageUsed =
                 budget.limit > 0
-                    ? round2(
-                        (spent / budget.limit) * 100
-                    )
+                    ? round2((spent / budget.limit) * 100)
                     : 0;
 
             allMonthlyBudgets.push({
@@ -390,7 +392,6 @@ export const getDashboard = async (
             totalBudgetedSpending += spent;
         }
 
-        // Highest-spending budget categories first.
         allMonthlyBudgets.sort(
             (a, b) =>
                 b.spent - a.spent ||
@@ -402,8 +403,6 @@ export const getDashboard = async (
             TOP_BUDGETS_LIMIT
         );
 
-        // Remaining budget uses ALL budget categories,
-        // not only the three displayed categories.
         const remainingMonthlyBudget = round2(
             totalBudgetLimit - totalBudgetedSpending
         );
@@ -431,12 +430,8 @@ export const getDashboard = async (
                 monthlyBudgets,
             },
         });
-
     } catch (error) {
-        console.error(
-            "Error in getDashboard:",
-            error
-        );
+        console.error("Error in getDashboard:", error);
 
         return res.status(500).json({
             success: false,

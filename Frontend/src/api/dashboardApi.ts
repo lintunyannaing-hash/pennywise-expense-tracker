@@ -60,8 +60,12 @@ const api = axios.create({
     timeout: 10000,
 });
 
-export async function fetchDashboardData(): Promise<DashboardData> {
-    const { data } = await api.get<DashboardApiResponse>("/dashboard");
+export async function fetchDashboardData(
+    month?: string
+): Promise<DashboardData> {
+    const { data } = await api.get<DashboardApiResponse>("/dashboard", {
+        params: month ? { month } : undefined,
+    });
 
     if (!data.success) {
         throw new Error(data.message ?? "Dashboard API returned success: false");

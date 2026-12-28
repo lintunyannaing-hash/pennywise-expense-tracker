@@ -1,13 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import {
-    ArrowDownRight,
     ArrowRight,
-    CreditCard,
     Info,
     Plus,
-    Receipt,
-    Utensils,
     Wallet,
     WalletCards,
     TrendingDown,
@@ -26,7 +22,13 @@ import {
     YAxis,
 } from "recharts";
 
+// Current Month
+import { useMonth } from "../context/MonthContext";
+
 import AddTransactionModal from "../Modal/TransactionsModal";
+import { type TransactionFormData } from "../Modal/TransactionsModal";
+import { createTransactionApi, toBackendMethod } from "../api/transactionApi";
+
 import { formatCurrency } from "../utils/formatCurrency";
 import type { SummaryCard, MonthlyData, ExpenseData, Budget, Transaction } from "../type";
 
@@ -70,6 +72,12 @@ const SUMMARY_CONFIG: Omit<SummaryCard, "amount">[] = [
     },
 ];
 
+// GET Current month
+// const CURRENT_MONTH = new Date().toLocaleDateString("en-US", { month: "long" });
+// const CURRENT_MONTH_YEAR = `${CURRENT_MONTH} ${new Date().getFullYear()}`;
+
+
+
 const Dashboard = () => {
     const [showAddTransaction, setShowAddTransaction] = useState(false);
 
@@ -77,10 +85,35 @@ const Dashboard = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    // Get Current Month 
+    const { selectedMonth } = useMonth();
+    const monthLabel = new Date(selectedMonth + "-15T12:00:00").toLocaleDateString(
+        "en-US",
+        { month: "long" }
+    );
+
+    const handleAddTransaction = async (transaction: TransactionFormData) => {
+        try {
+            await createTransactionApi({
+                title: transaction.title,
+                amount: transaction.amount,
+                type: transaction.type,
+                category: transaction.category,
+                date: transaction.date,
+                method: toBackendMethod(transaction.paymentMethod),
+                note: transaction.note,
+            });
+            setShowAddTransaction(false);
+            load();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Failed to create transaction");
+        }
+    };
+
     const load = () => {
         setLoading(true);
         setError(null);
-        fetchDashboardData()
+        fetchDashboardData(selectedMonth)
             .then(setData)
             .catch((e) =>
                 setError(e instanceof Error ? e.message : "Failed to load dashboard")
@@ -90,7 +123,7 @@ const Dashboard = () => {
 
     useEffect(() => {
         load();
-    }, []);
+    }, [selectedMonth]);
 
     if (loading) {
         return (
@@ -199,7 +232,7 @@ const Dashboard = () => {
                         A little clarity for your money.
                     </h1>
                     <p className="mt-2 text-xs text-muted sm:text-sm">
-                        Welcome back, Yan. Here's your December at a glance.
+                        {`Welcome back, Yan. Here's your ${monthLabel} at a glance.`}
                     </p>
                 </div>
 
@@ -316,7 +349,7 @@ const Dashboard = () => {
                 <article className="rounded-xl border border-border bg-white p-4 shadow-sm sm:p-5">
                     <h2 className="text-sm font-semibold text-ink">Where your money went</h2>
                     <p className="mt-2 text-[11px] text-muted">
-                        Expenses by category · December
+                        {`Expenses by category · ${monthLabel}`}
                     </p>
 
                     {expenseData.length === 0 ? (
@@ -576,11 +609,7 @@ const Dashboard = () => {
                 <AddTransactionModal
                     showAddTransaction={showAddTransaction}
                     setShowAddTransaction={setShowAddTransaction}
-                    onSave={(transaction) => {
-                        console.log("Saved:", transaction);
-                        setShowAddTransaction(false);
-                        load();
-                    }}
+                    onSave={handleAddTransaction}
                 />
             )}
         </div>

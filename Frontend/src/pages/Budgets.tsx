@@ -1,4 +1,4 @@
-import { ShoppingBag, Pencil, Plus, AlertTriangle, Info } from "lucide-react";
+import { ShoppingBag, Pencil, Plus, AlertTriangle, Info, Trash } from "lucide-react";
 
 import { useState, useEffect } from "react";
 import BudgetModal, { type BudgetFormData } from "../Modal/BudgetModal";
@@ -8,14 +8,27 @@ import type { Transaction } from "../type";
 import { formatCurrency } from "../utils/formatCurrency";
 import ReviewBudget from "../Modal/ReviewBudget";
 
-import { fetchBudgets, createBudgetApi, updateBudgetApi } from "../api/budgetApi";
+import { fetchBudgets, createBudgetApi, updateBudgetApi, deleteBudgetApi } from "../api/budgetApi";
 import { toBudgetViews, type BudgetView } from "../api/budgetMappers";
 import { fetchTransactions } from "../api/transactionApi";
 import { toTransactionViews } from "../api/transactionMappers";
 
+// GET Current Month
+import { useMonth } from "../context/MonthContext";
+
 type BudgetProp = BudgetView;
 
+
+
 const Budgets = () => {
+
+    // Get current month
+    const { selectedMonth } = useMonth();
+    const monthLabel = new Date(selectedMonth + "-15T12:00:00").toLocaleDateString(
+        "en-US",
+        { month: "long", year: "numeric" }
+    );
+
     const [showAddBudget, setShowAddBudget] = useState(false);
     const [reviewBudget, setReviewBudget] = useState(false);
     const [editBudget, setEditBudget] = useState(false);
@@ -50,9 +63,19 @@ const Budgets = () => {
         loadTransactions();
     }, []);
 
-    const bigExpense = budgetCategories.filter((item) => item.spent > item.limit);
-    const totalBudget = budgetCategories.reduce((t, c) => t + c.limit, 0);
-    const totalSpent = budgetCategories.reduce((t, c) => t + c.spent, 0);
+    // Current-month filter (BudgetView.date is "YYYY-MM-DD" or undefined)
+    // const now  = new Date();
+    // const currentMonthPrefix = `${now.getFullYear()}-${String(
+    //     now.getMonth() + 1
+    // ).padStart(2, "0")}`;
+
+    const currentMonthBudgets = budgetCategories.filter(
+        (budget) => !budget.date || budget.date.startsWith(selectedMonth)
+    );
+
+    const bigExpense = currentMonthBudgets.filter((item) => item.spent > item.limit);
+    const totalBudget = currentMonthBudgets.reduce((t, c) => t + c.limit, 0);
+    const totalSpent = currentMonthBudgets.reduce((t, c) => t + c.spent, 0);
     const remaining = totalBudget - totalSpent;
     const overallPercentage =
         totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
@@ -95,6 +118,20 @@ const Budgets = () => {
         }
     };
 
+    const handleDeleteBudget = async (id: string) => {
+        if (!window.confirm("Delete this budget? This can't be undone.")) return;
+        try {
+            setSaving(true);
+            await deleteBudgetApi(id);
+            setSelectedBudget(null);
+            loadBudgets();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Failed to delete budget");
+        } finally {
+            setSaving(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className="mx-auto max-w-[1400px] p-4 sm:p-8">
@@ -120,7 +157,7 @@ const Budgets = () => {
                         Give every kyat a purpose.
                     </h1>
                     <p className="mt-2 text-xs text-muted sm:text-sm">
-                        Set a little aside for the things that matter this December.
+                        {`Set a little aside for the things that matter this ${monthLabel}.`}
                     </p>
                 </div>
 
@@ -149,7 +186,7 @@ const Budgets = () => {
             )}
 
             {/* Empty state */}
-            {budgetCategories.length === 0 ? (
+            {currentMonthBudgets.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-white p-8 text-center sm:p-12">
                     <ShoppingBag size={30} className="text-muted" />
                     <p className="mt-3 text-sm font-semibold text-ink">No budgets yet</p>
@@ -168,7 +205,9 @@ const Budgets = () => {
                     {/* Monthly budget overview */}
                     <section className="mb-5 rounded-xl border border-border bg-white p-4 shadow-sm sm:p-5">
                         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-sm font-semibold text-ink">December budget</h2>
+                            <h2 className="text-sm font-semibold text-ink">
+                                {`${monthLabel} budget`}
+                            </h2>
                             <p className="text-[10px] text-muted">
                                 Monthly limit · {formatCurrency(totalBudget)} MMK
                             </p>
@@ -279,7 +318,7 @@ const Budgets = () => {
 
                     {/* Category cards */}
                     <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        {budgetCategories.map((category) => {
+                        {currentMonthBudgets.map((category) => {
                             const Icon = category.icon;
                             const percentage =
                                 category.limit > 0
@@ -323,15 +362,25 @@ const Budgets = () => {
                                                 {category.name}
                                             </h3>
                                         </div>
-                                        <button
-                                            onClick={() => {
-                                                setSelectedBudget(category);
-                                                setEditBudget(true);
-                                            }}
-                                            className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-brand"
-                                        >
-                                            <Pencil size={12} /> Edit
-                                        </button>
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                onClick={() => {
+                                                    setSelectedBudget(category);
+                                                    setEditBudget(true);
+                                                }}
+                                                className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-brand"
+                                            >
+                                                <Pencil size={12} /> Edit
+                                            </button>
+
+                                            <button
+                                                onClick={() => handleDeleteBudget(category.id)}
+                                                aria-label={`Delete ${category.name} budget`}
+                                                className="text-red-500 transition-colors hover:text-red-700"
+                                            >
+                                                <Trash size={13} />
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div className="mt-4 flex flex-wrap items-baseline gap-2">

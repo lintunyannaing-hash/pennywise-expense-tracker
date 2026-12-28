@@ -5,23 +5,15 @@ import {
     ArrowUpRight,
     CalendarDays,
     ChevronDown,
-    Download,
     Plus,
     Search,
-    Utensils,
-    ShoppingBag,
-    Car,
-    Receipt,
-    GraduationCap,
     Wallet,
     Pen,
     Trash,
-    MoreHorizontal,
 } from "lucide-react";
 import TransactionModal, { type TransactionFormData } from "../Modal/TransactionsModal";
 
 import { formatCurrency } from "../utils/formatCurrency";
-import { type LucideIcon } from "lucide-react";
 
 import {
     fetchTransactions,
@@ -36,31 +28,6 @@ import {
 } from "../api/transactionMappers";
 
 type TransactionProp = TransactionView;
-
-const getTransactionStyle = (category: string, type: string) => {
-    const styles: Record<string, { icon: LucideIcon; color: string }> = {
-        Food: { icon: Utensils, color: "bg-orange-50 text-orange-600" },
-        Transport: { icon: Car, color: "bg-purple-50 text-purple-600" },
-        Shopping: { icon: ShoppingBag, color: "bg-pink-50 text-pink-600" },
-        Education: { icon: GraduationCap, color: "bg-indigo-50 text-indigo-600" },
-        Bills: { icon: Receipt, color: "bg-blue-50 text-blue-600" },
-        Salary: { icon: Wallet, color: "bg-brand-light text-brand" },
-        Freelance: { icon: Wallet, color: "bg-brand-light text-brand" },
-        Business: { icon: Wallet, color: "bg-brand-light text-brand" },
-        Investment: { icon: Wallet, color: "bg-brand-light text-brand" },
-        Other: { icon: MoreHorizontal, color: "bg-gray-100 text-gray-600" },
-    };
-
-    return (
-        styles[category] ?? {
-            icon: MoreHorizontal,
-            color:
-                type === "income"
-                    ? "bg-brand-light text-brand"
-                    : "bg-gray-100 text-gray-600",
-        }
-    );
-};
 
 const Categories = [
     "All categories",
@@ -116,11 +83,23 @@ const Transactions = () => {
         loadTransactions();
     }, []);
 
-    const totalIncome = transactionData
+    // Totals — current calendar month only (matches the "this month" labels)
+    const now = new Date();
+    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+    const monthEndDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    const monthEnd = `${monthEndDate.getFullYear()}-${String(
+        monthEndDate.getMonth() + 1
+    ).padStart(2, "0")}-${String(monthEndDate.getDate()).padStart(2, "0")}`;
+
+    const thisMonth = transactionData.filter(
+        (t) => t.date >= monthStart && t.date <= monthEnd
+    );
+
+    const totalIncome = thisMonth
         .filter((d) => d.type === "income")
         .reduce((sum, k) => sum + k.amount, 0);
 
-    const totalExpense = transactionData
+    const totalExpense = thisMonth
         .filter((d) => d.type === "expense")
         .reduce((sum, k) => sum + k.amount, 0);
 
@@ -183,14 +162,6 @@ const Transactions = () => {
     };
 
     const [selectedDate, setSelectedDate] = useState("");
-    const getCurrentDate = (): string => {
-        const today = new Date();
-        return today.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-        });
-    };
 
     const filteredTransactions = transactionData.filter((transaction) => {
         const matchType = activeType === "All" || transaction.type === activeType;
@@ -324,10 +295,6 @@ const Transactions = () => {
                             </button>
                         ))}
                     </div>
-
-                    <button className="hidden items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted transition-colors hover:bg-background sm:inline-flex">
-                        <Download size={14} /> Export CSV
-                    </button>
                 </div>
 
                 {/* Search and filters */}

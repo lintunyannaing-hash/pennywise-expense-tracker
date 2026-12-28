@@ -15,19 +15,19 @@ const budgetSchema = new Schema<BudgetProps>(
         title: {
             type: String,
             required: [true, "Budget title is required"],
-            trim: true
+            trim: true,
         },
 
         spent: {
             type: Number,
-            required: [true, "Spent amount is required"],
-            min: [0.01, "Amount must be greater than zero"],
+            default: 0,
+            min: [0, "Spent amount can't be negative"],
         },
 
         limit: {
             type: Number,
-            required: [true, "Spent amount is required"],
-            min: [0.01, "Amount must be greater than zero"],
+            required: [true, "Budget limit is required"],
+            min: [0.01, "Limit must be greater than zero"],
         },
 
         date: {
@@ -46,7 +46,6 @@ const budgetSchema = new Schema<BudgetProps>(
     }
 );
 
-// Index for newest-first budget queries
 budgetSchema.index(
     { title: 1, date: 1 },
     { unique: true }
